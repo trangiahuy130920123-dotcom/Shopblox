@@ -141,6 +141,12 @@ def init_db():
 
 init_db()
 
+# Upgrade older databases safely: add wallet balance to existing users.
+with db() as conn:
+    user_columns = [row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()]
+    if "balance" not in user_columns:
+        conn.execute("ALTER TABLE users ADD COLUMN balance INTEGER NOT NULL DEFAULT 0")
+
 
 def money(value):
     return f"{int(value):,}".replace(",", ".") + " đ"
@@ -284,6 +290,9 @@ elif page == "Nạp tiền":
     if not st.session_state.user:
         st.warning("Đăng nhập để gửi yêu cầu nạp tiền.")
     else:
+        with db() as conn:
+            wallet = conn.execute("SELECT balance FROM users WHERE id=?", (st.session_state.user_id,)).fetchone()
+        st.metric("SỐ DƯ VÍ", money(wallet["balance"] if wallet else 0))
         with st.form("deposit_form"):
             amount = st.number_input("Số tiền muốn nạp (VNĐ)", min_value=10000, step=10000, value=50000)
             note = st.text_input("Mã giao dịch / ghi chú")
@@ -298,6 +307,9 @@ elif page == "Tài khoản":
     st.markdown('<div class="section-title">👤 TÀI KHOẢN</div>', unsafe_allow_html=True)
     if st.session_state.user:
         st.success(f"Đang đăng nhập: {st.session_state.user}")
+        with db() as conn:
+            wallet = conn.execute("SELECT balance FROM users WHERE id=?", (st.session_state.user_id,)).fetchone()
+        st.metric("SỐ DƯ TÀI KHOẢN", money(wallet["balance"] if wallet else 0))
         c1, c2 = st.columns(2)
         with c1:
             if st.button("ĐĂNG XUẤT"):
@@ -318,6 +330,14 @@ elif page == "Tài khoản":
                     st.write(f"{money(o['amount'])} · {o['status']} · {o['created_at']}")
         else:
             st.caption("Bạn chưa có đơn hàng gắn với tài khoản này.")
+        with db() as conn:
+            deposit_history = conn.execute("SELECT * FROM deposits WHERE user_id=? ORDER BY id DESC", (st.session_state.user_id,)).fetchall()
+        st.markdown("### Lịch sử nạp tiền")
+        if deposit_history:
+            for d in deposit_history:
+                st.write(f"{money(d['amount'])} · {d['status']} · {d['created_at']}")
+        else:
+            st.caption("Chưa có giao dịch nạp tiền.")
     else:
         tab1, tab2 = st.tabs(["Đăng nhập", "Đăng ký"])
         with tab1:
@@ -445,18 +465,27 @@ elif page == "Admin":
                             st.rerun()
         with tab_deposits:
             with db() as conn:
+                totals = conn.execute("SELECT COALESCE(SUM(amount),0) AS total, COUNT(*) AS count FROM deposits WHERE status='Đã xác nhận'").fetchone()
                 deposits = conn.execute("SELECT deposits.*, users.username FROM deposits JOIN users ON users.id=deposits.user_id ORDER BY deposits.id DESC").fetchall()
+            st.metric("TỔNG TIỀN NẠP ĐÃ XÁC NHẬN", money(totals["total"]))
+            st.caption(f"Số giao dịch đã xác nhận: {totals['count']}")
             if not deposits:
                 st.info("Chưa có yêu cầu nạp tiền.")
             for d in deposits:
                 with st.container(border=True):
                     st.write(f"**{d['username']}** · {money(d['amount'])} · {d['status']}")
                     st.caption(f"{d['note'] or ''} · {d['created_at']}")
-                    if st.button("XÁC NHẬN ĐÃ NHẬN TIỀN", key=f"dep_{d['id']}"):
-                        with db() as conn:
-                            conn.execute("UPDATE deposits SET status='Đã xác nhận' WHERE id=?", (d["id"],))
-                        st.success("Đã cập nhật trạng thái nạp tiền.")
-                        st.rerun()
+                    if d["status"] == "Chờ xác nhận":
+                        if st.button("XÁC NHẬN ĐÃ NHẬN TIỀN + CỘNG VÍ", key=f"dep_{d['id']}"):
+                            with db() as conn:
+                                current = conn.execute("SELECT status, user_id, amount FROM deposits WHERE id=?", (d["id"],)).fetchone()
+                                if current and current["status"] == "Chờ xác nhận":
+                                    conn.execute("UPDATE deposits SET status='Đã xác nhận' WHERE id=?", (d["id"],))
+                                    conn.execute("UPDATE users SET balance=balance+? WHERE id=?", (current["amount"], current["user_id"]))
+                            st.success("Đã xác nhận và cộng tiền vào ví khách hàng.")
+                            st.rerun()
+                    else:
+                        st.caption("Giao dịch đã được xử lý; không thể cộng tiền lần nữa.")
 
 # Footer / quick links
 st.markdown('<div class="bottom-note">🍈 BLOX FRUITS BOOST SHOP · Hỗ trợ khách hàng · Giao dịch minh bạch</div>', unsafe_allow_html=True)
