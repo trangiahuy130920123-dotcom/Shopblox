@@ -23,6 +23,7 @@ ADMIN_USER = "admin"
 ADMIN_PASSWORD = "Admin@12345"
 
 DEFAULT_SERVICES = [
+    # --- Dịch vụ cơ bản ---
     ("Cày thuê Blox Fruits", "Lên level, farm, làm nhiệm vụ theo yêu cầu.", 49000, 99000, "⚔️", "CÀY THUÊ BLOX FRUITS"),
     ("Gamepass / Trái vĩnh viễn", "Tư vấn và hỗ trợ dịch vụ Gamepass theo yêu cầu.", 99000, 149000, "🎟️", "GAMEPASS & TRÁI VĨNH VIỄN"),
     ("Trái ác quỷ thường", "Hỗ trợ dịch vụ trái ác quỷ thường.", 29000, 49000, "🍇", "TRÁI ÁC QUỶ THƯỜNG"),
@@ -31,6 +32,32 @@ DEFAULT_SERVICES = [
     ("Farm Beli & Fragments", "Farm Beli và Fragments theo số lượng yêu cầu.", 39000, 79000, "💰", "FARM BELI & FRAGMENTS"),
     ("Farm Mastery", "Hỗ trợ farm mastery theo yêu cầu.", 39000, 69000, "✨", "FARM MASTERY"),
     ("Cày Race / Quest", "Hỗ trợ nhiệm vụ và tiến trình Race theo yêu cầu.", 59000, 99000, "🌀", "RACE & QUEST"),
+
+    # --- Cày kiếm / vũ khí ---
+    ("True Triple Katana (Thiếu 3 Sword)", "Yêu cầu khách đã có sẵn 8M Beli. Cày thuê lấy True Triple Katana khi thiếu 3 sword.", 149000, 199000, "⚔️", "TRUE TRIPLE KATANA (THIẾU 3 SWORD)"),
+    ("Cursed Dual Katana (Song Kiếm Oden)", "Cày thuê Cursed Dual Katana (Song Kiếm Oden).", 69000, 99000, "🗡️", "CURSED DUAL KATANA"),
+    ("Fox Lamp (Cày thuê)", "Cày thuê lấy Fox Lamp.", 129000, 169000, "🏮", "LẤY KIẾM FOX LAMP"),
+    ("Mở Neo Shark Anchor (Cày thuê)", "Cày thuê mở Neo Shark Anchor.", 99000, 139000, "⚓", "SHARK ANCHOR"),
+    ("Skull Guitar (Soul Guitar)", "Cày thuê lấy Skull Guitar (Soul Guitar).", 79000, 109000, "🎸", "SOUL GUITAR"),
+    ("Random Sword Zoro (Cày thuê)", "Cày thuê Random Sword Zoro.", 49000, 69000, "🗡️", "RANDOM SWORD ZORO"),
+    ("Sword Zoro Tự chọn", "Ghi tên kiếm muốn lấy vào phần yêu cầu chi tiết.", 59000, 79000, "⚔️", "SWORD ZORO (TỰ CHỌN)"),
+    ("True Triple Katana (Đủ 3 Sword)", "Cày thuê True Triple Katana khi đã đủ 3 sword.", 69000, 99000, "⚔️", "TRUE TRIPLE KATANA (ĐỦ 3 SWORD)"),
+
+    # --- Up Tộc / Race ---
+    ("Up Tộc V1 → V2", "Điều kiện: Có sẵn 500K Beli. Cày thuê up tộc V1 lên V2.", 19000, 29000, "🧬", "UP TỘC V1 - V2"),
+    ("Up Tộc V2 → V3", "Điều kiện: Có sẵn 2M Beli. Cày thuê up tộc V2 lên V3.", 49000, 69000, "🧬", "UP TỘC V2 - V3"),
+    ("Up Yoru V1 → V2", "Cày thuê Up Yoru từ V1 lên V2.", 39000, 59000, "🗡️", "UP YORU V1 - V2"),
+    ("Up Yoru V2 → V3", "Cần full tộc V3. Cày thuê Up Yoru từ V2 lên V3.", 59000, 79000, "🗡️", "UP YORU V2 - V3"),
+    ("Up Tộc V4 1 Gear", "Yêu cầu khách đã gạt cần. Cày thuê Up Tộc V4 1 Gear.", 49000, 69000, "⚡", "UP TỘC V4 1 GEAR"),
+    ("Up Tộc V4 2 Gear", "Yêu cầu khách đã gạt cần. Cày thuê Up Tộc V4 2 Gear.", 69000, 99000, "⚡", "UP TỘC V4 2 GEAR"),
+    ("Up Tộc V4 Full 5 Gear", "Yêu cầu khách đã gạt cần. Cày thuê Up Tộc V4 Full 5 Gear.", 149000, 199000, "⚡", "UP TỘC V4 FULL 5 GEAR"),
+    ("Combo Up Tộc V4 Full 5 Gear + Gạt Cần", "Combo Up Tộc V4 Full 5 Gear + Gạt cần cho khách.", 199000, 249000, "🔥", "COMBO V4 FULL + GẠT CẦN"),
+
+    # --- Level / Nhiệm vụ / Gạt cần ---
+    ("Làm Full 39 Nhiệm vụ Ẩn Sea 1", "Cày thuê làm full 39 nhiệm vụ ẩn ở Sea 1.", 79000, 99000, "📜", "FULL 39 NHIỆM VỤ ẨN SEA 1"),
+    ("Cày thêm 1000 Level", "Cày thuê thêm 1000 level theo yêu cầu.", 79000, 99000, "📈", "CÀY THÊM 1000 LEVEL"),
+    ("Cày thêm 500 Level", "Cày thuê thêm 500 level theo yêu cầu.", 49000, 69000, "📈", "CÀY THÊM 500 LEVEL"),
+    ("Gạt Cần cho khách", "Gạt cần + tặng thêm cày mảnh gương (theo điều kiện).", 59000, 79000, "🎣", "GẠT CẦN CHO KHÁCH"),
 ]
 
 CSS = """
@@ -131,12 +158,14 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
             amount INTEGER NOT NULL, note TEXT, status TEXT NOT NULL DEFAULT 'Chờ xác nhận',
             created_at TEXT NOT NULL)""")
-        count = conn.execute("SELECT COUNT(*) FROM services").fetchone()[0]
-        if count == 0:
-            conn.executemany(
-                "INSERT INTO services(name,description,price,old_price,icon,banner) VALUES(?,?,?,?,?,?)",
-                [(n,d,p,o,i,b) for n,d,p,o,i,b in DEFAULT_SERVICES]
-            )
+        # Tự động thêm các dịch vụ mới nếu chưa có trong database
+        existing = {row["name"] for row in conn.execute("SELECT name FROM services").fetchall()}
+        for n, d, p, o, i, b in DEFAULT_SERVICES:
+            if n not in existing:
+                conn.execute(
+                    "INSERT INTO services(name,description,price,old_price,icon,banner) VALUES(?,?,?,?,?,?)",
+                    (n, d, p, o, i, b)
+                )
 
 
 init_db()
@@ -264,10 +293,23 @@ elif page == "Đặt đơn":
     if not services:
         st.warning("Chưa có dịch vụ đang mở.")
     else:
+        # Dùng id + label để tránh TypeError (sqlite3.Row không pickle được)
+        service_map = {s["id"]: s for s in services}
+        options = [s["id"] for s in services]
+        labels = {s["id"]: f'{s["name"]} — {money(s["price"])}' for s in services}
+
         selected_id = st.session_state.selected_service
-        ids = [s["id"] for s in services]
-        idx = ids.index(selected_id) if selected_id in ids else 0
-        selected = st.selectbox("Chọn dịch vụ", services, index=idx, format_func=lambda s: f'{s["name"]} — {money(s["price"])}')
+        if selected_id not in options:
+            selected_id = options[0]
+
+        chosen_id = st.selectbox(
+            "Chọn dịch vụ",
+            options,
+            index=options.index(selected_id),
+            format_func=lambda x: labels.get(x, str(x))
+        )
+        selected = service_map[chosen_id]
+
         st.info(f"**{selected['name']}** · {selected['description']} · Giá: **{money(selected['price'])}**")
         with st.form("order_form"):
             customer = st.text_input("Tên liên hệ", value=st.session_state.user or "", placeholder="Tên của bạn")
